@@ -1,0 +1,6 @@
+# File mau cau hinh ket noi MySQL 8.0
+# Sao chep file nay thanh db.properties va cap nhat thong tin tai khoan MySQL cua ban
+db.driver=com.mysql.cj.jdbc.Driver
+db.url=jdbc:mysql://localhost:3306/phone_store?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Ho_Chi_Minh&characterEncoding=UTF-8
+db.username=your_mysql_username
+db.password=your_mysql_password

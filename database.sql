@@ -1,0 +1,81 @@
+-- ============================================================================
+-- CO SO DU LIEU: WEBSITE THUONG MAI DIEN TU CUA HANG BAN DIEN THOAI DI DONG
+-- He quan tri: MySQL 8.0
+-- Ten database du kien: phone_store
+-- Luu y: File khung rong chi chua mo ta thiet ke bang va moi quan he.
+-- ============================================================================
+
+-- ----------------------------------------------------------------------------
+-- 1. Bang `users` (Nguoi dung: khach hang va quan tri vien)
+--    Cac cot du kien:
+--      - id (INT, PRIMARY KEY, AUTO_INCREMENT)
+--      - email (VARCHAR, UNIQUE, NOT NULL)
+--      - password_hash (VARCHAR, NOT NULL) -- Ma hoa bang BCrypt
+--      - full_name (VARCHAR, NOT NULL)
+--      - phone (VARCHAR)
+--      - address (TEXT)
+--      - role (ENUM/VARCHAR: 'CUSTOMER', 'ADMIN', NOT NULL)
+--      - status (TINYINT/BOOLEAN: 1 = hoat dong, 0 = khoa)
+--      - created_at (TIMESTAMP)
+-- ----------------------------------------------------------------------------
+
+-- ----------------------------------------------------------------------------
+-- 2. Bang `categories` (Danh muc / Hang dien thoai)
+--    Cac cot du kien:
+--      - id (INT, PRIMARY KEY, AUTO_INCREMENT)
+--      - name (VARCHAR, UNIQUE, NOT NULL)
+--      - description (TEXT)
+--      - created_at (TIMESTAMP)
+-- ----------------------------------------------------------------------------
+
+-- ----------------------------------------------------------------------------
+-- 3. Bang `products` (San pham dien thoai di dong)
+--    Cac cot du kien:
+--      - id (INT, PRIMARY KEY, AUTO_INCREMENT)
+--      - category_id (INT, FOREIGN KEY -> categories.id)
+--      - name (VARCHAR, NOT NULL)
+--      - price (DECIMAL(15, 2), NOT NULL)
+--      - stock_quantity (INT, NOT NULL, DEFAULT 0)
+--      - image_url (VARCHAR)
+--      - description (TEXT)
+--      - specifications (TEXT) -- Thong so ky thuat (RAM, ROM, man hinh, pin...)
+--      - status (TINYINT/BOOLEAN: 1 = dang ban, 0 = ngung kinh doanh)
+--      - created_at (TIMESTAMP)
+-- ----------------------------------------------------------------------------
+
+-- ----------------------------------------------------------------------------
+-- 4. Bang `orders` (Don hang)
+--    Cac cot du kien:
+--      - id (INT, PRIMARY KEY, AUTO_INCREMENT)
+--      - user_id (INT, FOREIGN KEY -> users.id)
+--      - shipping_name (VARCHAR, NOT NULL)
+--      - shipping_phone (VARCHAR, NOT NULL)
+--      - shipping_address (TEXT, NOT NULL)
+--      - total_amount (DECIMAL(15, 2), NOT NULL)
+--      - order_status (VARCHAR/ENUM: 'PENDING', 'CONFIRMED', 'SHIPPING', 'COMPLETED', 'CANCELLED')
+--      - payment_method (VARCHAR/ENUM: 'COD', 'QR_BANKING', NOT NULL) -- Cot phuong thuc thanh toan (ho tro cho thanh toan QR)
+--      - payment_status (VARCHAR/ENUM: 'UNPAID', 'PENDING_QR', 'PAID', 'REFUNDED', NOT NULL) -- Cot trang thai thanh toan QR
+--      - created_at (TIMESTAMP)
+-- ----------------------------------------------------------------------------
+
+-- ----------------------------------------------------------------------------
+-- 5. Bang `order_details` (Chi tiet don hang)
+--    Cac cot du kien:
+--      - id (INT, PRIMARY KEY, AUTO_INCREMENT)
+--      - order_id (INT, FOREIGN KEY -> orders.id)
+--      - product_id (INT, FOREIGN KEY -> products.id)
+--      - quantity (INT, NOT NULL)
+--      - unit_price (DECIMAL(15, 2), NOT NULL) -- Don gia tai thoi diem dat hang
+-- ----------------------------------------------------------------------------
+
+-- ============================================================================
+-- TONG HOP MOI QUAN HE GIUA CAC BANG:
+--   - Quan he 1-n: `categories` (1) ---> (n) `products`
+--       Mot danh muc/hang co nhieu san pham dien thoai.
+--   - Quan he 1-n: `users` (1) ---> (n) `orders`
+--       Mot nguoi dung co the dat nhieu don hang.
+--   - Quan he n-n: `orders` (n) <---> (n) `products` (thong qua bang trung gian `order_details`)
+--       + `orders` (1) ---> (n) `order_details`
+--       + `products` (1) ---> (n) `order_details`
+--       Mot don hang gom nhieu san pham va mot san pham co the xuat hien trong nhieu don hang.
+-- ============================================================================
